@@ -1,0 +1,14 @@
+#!/usr/bin/env xdg-open
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OLibvirtX
+GenericName=Offline KVM/QEMU/libvirt Hypervisor Auditor
+Comment=Offline KVM/QEMU/libvirt hypervisor configuration & domain XML auditor — libvirtd.conf, qemu.conf, sVirt, pools, secrets, nwfilter, TLS & SARIF
+Exec=OLibvirtX
+Icon=/usr/share/icons/Owl.png
+Terminal=true
+Categories=OScan;
+Keywords=OLibvirtX;owlsec;security;kvm;qemu;libvirt;hypervisor;svirt;virtualization;audit;
+StartupNotify=true

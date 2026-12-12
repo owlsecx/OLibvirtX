@@ -1,59 +1,192 @@
-# 🦉 OLibvirtX
+<h1 align="center">🦉 OLibvirtX</h1>
+
+<p align="center"><b>Offline KVM / QEMU / libvirt Hypervisor Configuration Auditor</b><br/>
+libvirtd.conf · qemu.conf · Domain XML · sVirt · Pools · Secrets · nwfilter · AppArmor/SELinux</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-OScan-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Source_by_2027-red?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-1.0.0-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OScan-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Deps-stdlib%20only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OLibvirtX** — KVM / QEMU / libvirt Hypervisor Auditor
+<p align="center">
+  <a href="https://github.com/owlsecx/OLibvirtX/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
+> ⚠️ **AUTHORISED USE ONLY** — Audit only hypervisors and guests you own or are explicitly permitted to assess. OLibvirtX is offline and read-only. Unauthorised use is illegal.
 
 ---
 
 ## 📌 Overview
 
-OLibvirtX is an offline KVM/QEMU/libvirt hypervisor auditor. It reviews `libvirtd.conf`, `qemu.conf`, domain/storage/network/nwfilter/secret XML, and AppArmor/SELinux virt profile references. Secrets are masked; findings map to CWE, MITRE ATT&CK, and CIS-KVM with score/grade and multi-format export.
+> 🔓 **OLibvirtX is fully open source.** The complete source code is published in this
+> repository under the GNU GPL-3.0. Nothing is hidden: read it, build it, audit it.
+
+OLibvirtX reads KVM / QEMU / libvirt configuration straight off disk and assesses
+it against a hypervisor-hardening catalogue. It parses `libvirtd.conf`,
+`qemu.conf`, domain / storage-pool / network / nwfilter / secret XML and the
+AppArmor / SELinux virt profiles, following include chains. Each finding maps to
+a CWE, a MITRE ATT&CK technique and a CIS-KVM control, is scored and rolled up
+into an A–F grade, and can be exported as TXT / Markdown / JSON / CSV / SARIF
+2.1.0. XML parsing is hardened (DOCTYPE / ENTITY refused) and secret values are
+never decrypted — they are always masked. Strictly read-only.
+
+---
+
+## 💭 Why I built this
+
+A hypervisor is a trust boundary, and most of the ways to break it are a line in
+a config file: `listen_tcp` with `auth_tcp="none"`, `security_driver="none"`
+turning off sVirt, a VNC console on `0.0.0.0` with no TLS, raw PCI passthrough
+without a vIOMMU, a shareable disk between guests, or a cloud-init secret baked
+into the domain cmdline. I wanted one offline pass that understands the daemon,
+the emulator and the domain XML together, explains why each setting matters, and
+produces a CI-gradeable report — without ever touching a running guest.
 
 ---
 
 ## ✨ Features
 
-- libvirtd.conf audit: listen_tcp, auth_*, socket perms, TLS verification, mDNS, access_drivers, audit/logging
-- qemu.conf review: emulator user/group, capability clearing, security_driver, namespaces, seccomp, NBD/VNC/SPICE TLS
-- Domain XML checks: sVirt labels, PCI/USB passthrough, shareable disks, VNC/SPICE exposure, nwfilter, cloud-init secrets
-- Storage pool, network, nwfilter, and secret XML checks (secret values never decrypted)
-- AppArmor/SELinux virt profile references; hardened XML parsing (DOCTYPE/ENTITY refused)
-- Score/grade, templates, rule catalogue, TXT/MD/JSON/CSV/SARIF export, `--demo` and fail-on gates
+- **libvirtd.conf** — `listen_tcp`, `auth_*`, socket perms, TLS verification,
+  mDNS advertisement, access drivers, audit / logging
+- **qemu.conf** — emulator user/group, capability clearing, `security_driver`,
+  namespaces, seccomp, NBD / VNC / SPICE TLS + listen + password (masked)
+- **Domain XML** — sVirt seclabels, PCI/USB host passthrough vs vIOMMU, USB
+  redirection, shareable disks & cache modes, image perms, VNC/SPICE exposure,
+  bound serial consoles, macvtap, nwfilter filterref, RNG, memballoon,
+  cloud-init secrets, `qemu:commandline` passthrough
+- **Pools / networks / nwfilters / secrets** — XML checks; secrets never decrypted
+- **AppArmor / SELinux** — virt profile reference checks
+- **Hardened XML parsing** — DOCTYPE / ENTITY refused
+- **Scoring** — CWE / MITRE ATT&CK / CIS-KVM mapping, severity, A–F grade
+- **Discovery** — audit a filesystem root, individual files, or a local-host scan
+- **Exports** — TXT / Markdown / JSON / CSV / **SARIF 2.1.0**, `--fail-on` CI gate
+- **Hardened templates** (`--template`), rule catalogue (`--list-rules` / `--explain`)
+- **Self-test** (`--demo`) — weak vs hardened fixture trees verify detection
+- Interactive menu-driven TUI and a full non-interactive CLI
 
 ---
 
 ## ⚙️ Requirements
 
 - **Linux**
-- **No Python installation needed** — runs as a standalone executable
+- Prebuilt binary: no Python needed
+- From source: Python 3.8+ (standard library only)
+
+---
+
+## 📥 Install / Download
+
+**Prebuilt Linux x86-64 binary** — download `OLibvirtX` from the
+[v1.0 release](https://github.com/owlsecx/OLibvirtX/releases/tag/v1.0):
+
+```bash
+chmod +x OLibvirtX
+./OLibvirtX --help
+```
+
+**From source:**
+
+```bash
+git clone https://github.com/owlsecx/OLibvirtX.git
+cd OLibvirtX
+python3 -m olibvirtx --help        # run in place
+pip install .                  # or install the `OLibvirtX` command
+```
 
 ---
 
 ## 🚀 Usage
 
 ```bash
-./OLibvirtX --scan
-./OLibvirtX --domain guest.xml --libvirtd libvirtd.conf --format json -o libvirt.json
-./OLibvirtX --demo --fail-on high
-./OLibvirtX --help
+OLibvirtX                                         # interactive menu
+OLibvirtX --libvirtd /etc/libvirt/libvirtd.conf   # audit the daemon config
+OLibvirtX --qemu-conf /etc/libvirt/qemu.conf      # audit the emulator config
+OLibvirtX --domain vm.xml                          # audit a domain definition
+OLibvirtX --root ./rootfs --scan                   # extracted tree / local host
+OLibvirtX --domain vm.xml --format sarif -o out.sarif --fail-on high   # CI gate
+OLibvirtX --template domain                         # print a hardened template
+OLibvirtX --explain KVM-001 | --list-rules | --demo | --version
 ```
+
+`--help` lists every option.
+
+---
+
+## 🗂️ Project layout
+
+A Python package (`olibvirtx/`):
+
+```
+LICENSE
+README.md
+pyproject.toml
+.gitignore
+OLibvirtX.desktop
+olibvirtx/
+olibvirtx/__init__.py
+olibvirtx/__main__.py
+olibvirtx/analyze_apparmor_selinux.py
+olibvirtx/analyze_domain_xml.py
+olibvirtx/analyze_libvirtd.py
+olibvirtx/analyze_pools_secrets.py
+olibvirtx/analyze_qemu.py
+olibvirtx/audit_engine.py
+olibvirtx/banner.py
+olibvirtx/cli_non_interactive_mode.py
+olibvirtx/colour_design_system.py
+olibvirtx/config.py
+olibvirtx/discovery.py
+olibvirtx/entry_point.py
+olibvirtx/export_chooser.py
+olibvirtx/finding_model.py
+olibvirtx/hardened_templates.py
+olibvirtx/identity_constants.py
+olibvirtx/interactive_modules.py
+olibvirtx/libvirt_conf_parser.py
+olibvirtx/render_terminal.py
+olibvirtx/report_exporters.py
+olibvirtx/rule_catalog.py
+olibvirtx/rule_views.py
+olibvirtx/safe_file_xml.py
+olibvirtx/save_clipboard.py
+olibvirtx/scoring.py
+olibvirtx/secret_masking.py
+olibvirtx/self_test.py
+olibvirtx/ui_primitives.py
+```
+
+---
+
+## 🔍 Transparency
+
+OLibvirtX is fully open source: the complete code is in this repository, so you can read
+exactly what it does. **No telemetry, no analytics, no licence check-in.** It uses only the Python standard library.
+Verify it yourself — read the source.
+
+Release signing, GPL compliance and vulnerability reporting:
+[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+
+---
+
+## 🤝 Feedback
+
+Found a bug or have an idea? Open an
+[issue](https://github.com/owlsecx/OLibvirtX/issues). Pull requests are welcome.
 
 ---
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
+OLibvirtX is part of the **OwlSec Toolkit**: 275+ original security and privacy tools,
+shipped in [Owl OS](https://github.com/owlsecx/owl-os).
 
 🔗 [owlsec.org](https://owlsec.org)
 
@@ -61,31 +194,6 @@ This tool is part of the **OwlSec** suite — a collection of 275+ security and 
 
 ## ©️ License
 
-© 2026 Owlsec LLC. All rights reserved — source will be published by 1 January 2027.
+© 2026 Khaled.s.Haddad / Owlsec LLC
 
-*Tools are distributed as pre-built executables until their source is published, by 1 January 2027 at the latest.*
-
----
-
-## 🔍 Verification & Transparency
-
-This tool is a pre-built executable until its source is published. These files let you see exactly what is inside it,
-without the source:
-
-- [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this
-  binary, bundled CPython version, and every bundled library with its exact
-  version and license. Feed it to Grype, Trivy or Dependency-Track to audit
-  our dependencies for CVEs yourself.
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — the full license text
-  of every third-party component, extracted from this binary.
-
-**No telemetry, no analytics, no licence check-in.** This tool does not phone
-home. Verify that claim yourself:
-
-```bash
-sudo strace -f -e trace=network ./OLibvirtX --help   # watch every network call
-firejail --net=none ./OLibvirtX --help               # deny the network entirely
-```
-
-Release signing, GPL compliance and vulnerability reporting:
-[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+Released under the [GNU General Public License v3.0](LICENSE).

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "olibvirtx"
-version = "1.0.0"
+version = "1.0"
 description = "Offline KVM/QEMU/libvirt hypervisor configuration auditor — libvirtd.conf, qemu.conf, domain/pool/network/nwfilter/secret XML & sVirt/AppArmor/SELinux with CWE/ATT&CK/CIS-KVM and SARIF"
 readme = "README.md"
 requires-python = ">=3.8"

@@ -9,7 +9,7 @@
 # an A–F grade and TXT / MD / JSON / CSV / SARIF 2.1.0 export. Secret
 # values are never decrypted. Strictly read-only. Standard library only.
 
-__version__ = "1.0.0"
+__version__ = "1.0"
 __author__  = "khaled.s.haddad"
 __website__ = "owlsec.org"
 __license__ = "GPL-3.0"

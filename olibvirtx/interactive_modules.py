@@ -170,7 +170,7 @@ def module_about() -> None:
     info("Never connects to libvirtd, never decrypts secrets, never modifies files.")
     info("XML with DOCTYPE/ENTITY declarations is refused before parsing.")
     info(f"Rules: {len(RULES)}   Version {__version__}   Author {__author__}   {__website__}")
-    info("Licence: MIT")
+    info("Licence: GPL-3.0")
 
 _MENU_ITEMS: List[Tuple[str, str, str, str]] = [
     ("1", C.GREEN,   "Audit Root Tree",   "auto-discover /etc/libvirt, apparmor, selinux"),
